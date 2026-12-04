@@ -14,7 +14,7 @@ export default function BlogDetalle1() {
       </section>
       <article className="seccion">
         <div className="contenedor articulo">
-          <img src={asset('assets/cilindro.svg')} alt="Cilindro GLP" />
+          <img src={asset('assets/moderno/blog-seguridad.webp')} alt="Cilindro GLP" />
           <p>
             El gas licuado debe utilizarse con atención y con accesorios adecuados. En el hogar conviene
             revisar periódicamente el regulador y la manguera, mantener los cilindros alejados de fuentes
@@ -28,7 +28,7 @@ export default function BlogDetalle1() {
             <li>Ventila el lugar si percibes olor a gas.</li>
             <li>Solicita ayuda especializada ante una fuga.</li>
           </ol>
-          <p className="nota">Contenido académico de demostración para la vista Blog solicitada en la evaluación.</p>
+          
         </div>
       </article>
     </main>

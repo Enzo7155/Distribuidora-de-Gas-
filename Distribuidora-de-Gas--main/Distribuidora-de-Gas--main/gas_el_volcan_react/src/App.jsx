@@ -1,3 +1,4 @@
+import { AuthProvider, SoloAdmin } from './context/AuthContext.jsx'
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/templates/Layout.jsx'
 import Inicio from './pages/Inicio.jsx'
@@ -18,7 +19,7 @@ import NoEncontrado from './pages/NoEncontrado.jsx'
 
 export default function App() {
   return (
-    <Routes>
+    <AuthProvider><Routes>
       <Route element={<Layout />}>
         <Route index element={<Inicio />} />
         <Route path="productos" element={<Productos />} />
@@ -31,11 +32,11 @@ export default function App() {
         <Route path="contacto" element={<Contacto />} />
         <Route path="login" element={<Login />} />
         <Route path="registro" element={<Registro />} />
-        <Route path="admin" element={<Admin />} />
-        <Route path="admin/productos" element={<AdminProductos />} />
-        <Route path="admin/usuarios" element={<AdminUsuarios />} />
+        <Route path="admin" element={<SoloAdmin><Admin /></SoloAdmin>} />
+        <Route path="admin/productos" element={<SoloAdmin><AdminProductos /></SoloAdmin>} />
+        <Route path="admin/usuarios" element={<SoloAdmin><AdminUsuarios /></SoloAdmin>} />
         <Route path="*" element={<NoEncontrado />} />
       </Route>
-    </Routes>
+    </Routes></AuthProvider>
   )
 }

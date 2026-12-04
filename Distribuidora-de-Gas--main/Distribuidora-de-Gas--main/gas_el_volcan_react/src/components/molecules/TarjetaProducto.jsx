@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useCarrito } from '../../context/CarritoContext.jsx'
-import { asset } from '../../lib/assets.js'
+import { imagenProducto } from '../../lib/assets.js'
 import { formatoDinero } from '../../lib/dinero.js'
 
 export default function TarjetaProducto({ producto }) {
@@ -9,7 +9,7 @@ export default function TarjetaProducto({ producto }) {
   return (
     <article className="producto">
       <img
-        src={asset(producto.imagen)}
+        src={imagenProducto(producto)}
         alt={producto.nombre}
         loading="lazy"
       />

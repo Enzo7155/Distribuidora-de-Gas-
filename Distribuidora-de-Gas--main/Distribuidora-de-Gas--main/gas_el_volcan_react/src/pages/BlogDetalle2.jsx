@@ -14,7 +14,7 @@ export default function BlogDetalle2() {
       </section>
       <article className="seccion">
         <div className="contenedor articulo">
-          <img src={asset('assets/hero.svg')} alt="Reparto de gas" />
+          <img src={asset('assets/moderno/blog-despacho.webp')} alt="Entrega de gas a domicilio" />
           <p>
             El sistema propuesto reemplaza la dependencia de llamadas y listas en papel por un flujo
             digital. Una vez registrado el pedido, la operadora puede visualizarlo y asignarlo a un

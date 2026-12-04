@@ -1,111 +1,13 @@
-
-import { useEffect, useState } from 'react'
+import {useEffect,useState} from 'react'
+import {useSearchParams,Link} from 'react-router-dom'
 import TarjetaProducto from '../components/molecules/TarjetaProducto.jsx'
-import FiltroCategoria from '../components/molecules/FiltroCategoria.jsx'
-import { CATEGORIAS } from '../data/productos.js'
-
-const API_URL =
-  import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
-
-export default function Productos() {
-  const [categoria, setCategoria] = useState('Todos')
-  const [productos, setProductos] = useState([])
-  const [cargando, setCargando] = useState(true)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    const controlador = new AbortController()
-
-    async function cargarProductos() {
-      try {
-        setCargando(true)
-        setError('')
-
-        const respuesta = await fetch(`${API_URL}/productos`, {
-          signal: controlador.signal
-        })
-
-        if (!respuesta.ok) {
-          throw new Error(`Error HTTP ${respuesta.status}`)
-        }
-
-        const datos = await respuesta.json()
-
-        if (!Array.isArray(datos)) {
-          throw new Error('La API no devolvió una lista de productos')
-        }
-
-        setProductos(datos)
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          console.error('Error al cargar productos:', err)
-          setError('No se pudieron cargar los productos desde el servidor.')
-        }
-      } finally {
-        if (!controlador.signal.aborted) {
-          setCargando(false)
-        }
-      }
-    }
-
-    cargarProductos()
-
-    return () => controlador.abort()
-  }, [])
-
-  const lista =
-    categoria === 'Todos'
-      ? productos
-      : productos.filter(
-          (producto) => producto.categoria === categoria
-        )
-
-  return (
-    <main>
-      <section className="cabecera-pagina">
-        <div className="contenedor">
-          <span className="etiqueta">Catálogo</span>
-          <h1>Productos y tarifas</h1>
-          <p>
-            Consulta cilindros, reguladores, mangueras,
-            conexiones y accesorios.
-          </p>
-        </div>
-      </section>
-
-      <section className="seccion">
-        <div className="contenedor">
-
-          <FiltroCategoria
-            categorias={CATEGORIAS}
-            valor={categoria}
-            onCambiar={setCategoria}
-          />
-
-          {cargando && (
-            <p>Cargando productos...</p>
-          )}
-
-          {error && (
-            <p role="alert">{error}</p>
-          )}
-
-          {!cargando && !error && (
-            <div
-              id="grilla-productos"
-              className="grilla-productos"
-            >
-              {lista.map((producto) => (
-                <TarjetaProducto
-                  key={producto.id}
-                  producto={producto}
-                />
-              ))}
-            </div>
-          )}
-
-        </div>
-      </section>
-    </main>
-  )
+import {CATEGORIAS} from '../data/productos.js'
+import {api} from '../lib/api.js'
+export default function Productos(){
+ const [params,setParams]=useSearchParams(), [productos,setProductos]=useState([]),[cargando,setCargando]=useState(true),[error,setError]=useState(''),[orden,setOrden]=useState('destacados'),[stock,setStock]=useState(false)
+ const categoria=params.get('categoria')||'Todos', busqueda=params.get('q')||''
+ function cambiar(k,v){setParams(p=>{const n=new URLSearchParams(p);v?n.set(k,v):n.delete(k);return n},{replace:true})}
+ useEffect(()=>{const c=new AbortController();api('/productos',{signal:c.signal}).then(d=>{if(!Array.isArray(d))throw Error('Respuesta inválida');setProductos(d)}).catch(e=>{if(!c.signal.aborted)setError(e.message)}).finally(()=>{if(!c.signal.aborted)setCargando(false)});return()=>c.abort()},[])
+ const texto=busqueda.trim().toLocaleLowerCase('es'), lista=productos.filter(p=>(categoria==='Todos'||p.categoria===categoria)&&(!stock||p.stock>0)&&`${p.nombre} ${p.codigo} ${p.descripcion}`.toLocaleLowerCase('es').includes(texto)).sort((a,b)=>orden==='menor'?a.precio-b.precio:orden==='mayor'?b.precio-a.precio:orden==='nombre'?a.nombre.localeCompare(b.nombre,'es'):0)
+ return <main className="tienda-catalogo"><div className="contenedor"><div className="migas"><Link to="/">Inicio</Link> / Productos</div><div className="catalogo-titulo"><small>TIENDA EN LÍNEA</small><h1>Productos y tarifas</h1><p>Cilindros, reguladores, conexiones y accesorios.</p></div><div className="tienda-grid"><aside className="filtros-laterales"><h2>Categorías</h2>{['Todos',...new Set([...CATEGORIAS,...productos.map(p=>p.categoria)].filter(c=>c!=='Todos'))].map(c=><button key={c} className={categoria===c?'seleccionado':''} onClick={()=>cambiar('categoria',c==='Todos'?'':c)}>{c==='Todos'?'Todos los productos':c}<span>{productos.filter(p=>c==='Todos'||p.categoria===c).length}</span></button>)}<div className="filtro-stock"><h3>Disponibilidad</h3><label><input type="checkbox" checked={stock} onChange={e=>setStock(e.target.checked)}/> Solo con stock</label></div><button className="limpiar-filtros" onClick={()=>{setParams({});setStock(false);setOrden('destacados')}}>Limpiar filtros</button></aside><section className="resultados"><div className="resultados-barra"><label><span>Buscar</span><input type="search" placeholder="Nombre o código" value={busqueda} onChange={e=>cambiar('q',e.target.value)}/></label><label><span>Ordenar por</span><select value={orden} onChange={e=>setOrden(e.target.value)}><option value="destacados">Destacados</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option><option value="nombre">Nombre</option></select></label></div><p className="catalogo-conteo" aria-live="polite">{cargando?'Cargando productos…':error?'':`${lista.length} productos · Imágenes ilustrativas`}</p>{error&&<p className="catalogo-error" role="alert">No pudimos cargar el catálogo. Comprueba que Spring Boot esté activo e inténtalo nuevamente.</p>}{!cargando&&!error&&lista.length===0&&<p>No se encontraron productos.</p>}<div id="grilla-productos" className="grilla-productos">{lista.map(p=><TarjetaProducto key={p.id} producto={p}/>)}</div></section></div></div></main>
 }

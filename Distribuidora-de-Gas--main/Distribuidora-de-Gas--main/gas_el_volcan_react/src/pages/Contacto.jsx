@@ -29,16 +29,10 @@ export default function Contacto() {
   }
 
   return (
-    <main>
-      <section className="cabecera-pagina">
-        <div className="contenedor">
-          <span className="etiqueta">Ayuda</span>
-          <h1>Contacto</h1>
-          <p>Envía un mensaje a la distribuidora.</p>
-        </div>
-      </section>
-      <section className="seccion">
-        <div className="contenedor formulario-contenedor">
+    <main className="pagina-acceso">
+      <section className="contenedor acceso-grid">
+        <aside className="acceso-editorial acceso-contacto"><small>GAS EL VOLCÁN</small><h1>Estamos para ayudarte.</h1><p>Chillán, Región de Ñuble. Escríbenos para resolver tus dudas.</p><div className="acceso-foto" /></aside>
+        <div className="acceso-form"><h2>Contacto</h2><p>Completa los campos para continuar.</p>
           <form id="form-contacto" className="tarjeta-formulario" noValidate onSubmit={enviar}>
             <Campo label="Nombre *" htmlFor="nombre-contacto" error={errores.nombre}>
               <input

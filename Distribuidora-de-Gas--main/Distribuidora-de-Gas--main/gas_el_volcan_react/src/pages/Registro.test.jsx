@@ -46,7 +46,7 @@ describe('Registro', () => {
     await user.type(screen.getByLabelText('Dirección *'), 'Av. Siempre Viva 123')
     await user.click(screen.getByRole('button', { name: 'Crear cuenta' }))
 
-    expect(screen.getByText('Usuario registrado correctamente.')).toBeInTheDocument()
+    expect(await screen.findByText('Usuario registrado correctamente.')).toBeInTheDocument()
     expect(screen.getByLabelText('RUN *')).toHaveValue('')
     expect(screen.getByLabelText('Comuna *')).toBeDisabled()
   })

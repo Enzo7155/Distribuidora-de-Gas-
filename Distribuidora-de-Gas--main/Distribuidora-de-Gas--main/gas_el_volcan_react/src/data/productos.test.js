@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { CATEGORIAS, filtrarPorCategoria, obtenerProducto, productos } from './productos.js'
 
 describe('catálogo de productos', () => {
-  it('contiene los 14 productos del catálogo original', () => {
-    expect(productos).toHaveLength(14)
+  it('contiene los códigos del catálogo original', () => {
+    expect(productos.map(p=>p.codigo)).toEqual(expect.arrayContaining(['CL001','CL002','CL003','CL004','RG001','RG002','RG003','MG001','MG002','MG003','MG004','AC001','AC002','AC003']))
   })
 
   it('tiene ids y códigos únicos', () => {
@@ -33,8 +33,8 @@ describe('catálogo de productos', () => {
 
 describe('filtrarPorCategoria', () => {
   it('devuelve todo el catálogo con "Todos" o sin filtro', () => {
-    expect(filtrarPorCategoria('Todos')).toHaveLength(14)
-    expect(filtrarPorCategoria(undefined)).toHaveLength(14)
+    expect(filtrarPorCategoria('Todos')).toHaveLength(productos.length)
+    expect(filtrarPorCategoria(undefined)).toHaveLength(productos.length)
   })
 
   it('filtra por una categoría específica', () => {

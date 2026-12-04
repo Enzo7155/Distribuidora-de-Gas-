@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import Login from './Login.jsx'
@@ -27,7 +27,7 @@ describe('Login', () => {
     expect(screen.getByText('Use un correo @duoc.cl, @profesor.duoc.cl o @gmail.com.')).toBeInTheDocument()
   })
 
-  it('valida correctamente un inicio de sesión válido y limpia el formulario', async () => {
+  it('autentica al usuario y conserva el token de sesión', async () => {
     const user = userEvent.setup()
     renderConProveedores(<Login />)
     const correo = screen.getByLabelText('Correo electrónico *')
@@ -37,8 +37,17 @@ describe('Login', () => {
     await user.type(password, '1234')
     await user.click(screen.getByRole('button', { name: 'Ingresar' }))
 
-    expect(screen.getByText('Inicio de sesión validado correctamente.')).toBeInTheDocument()
-    expect(correo).toHaveValue('')
-    expect(password).toHaveValue('')
+    await waitFor(() => expect(sessionStorage.getItem('gas-token')).toBe('token-prueba'))
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/auth/login'), expect.objectContaining({method:'POST',body:JSON.stringify({correo:'persona@gmail.com',password:'1234'})}))
+  })
+  it('muestra un error cuando el servidor rechaza las credenciales', async () => {
+    fetch.mockResolvedValueOnce({ok:false,status:401,json:async()=>({})})
+    const user = userEvent.setup()
+    renderConProveedores(<Login />)
+    await user.type(screen.getByLabelText('Correo electrónico *'), 'persona@gmail.com')
+    await user.type(screen.getByLabelText('Contraseña *'), '1234')
+    await user.click(screen.getByRole('button',{name:'Ingresar'}))
+    expect(await screen.findByText('Error HTTP 401')).toBeInTheDocument()
+    expect(sessionStorage.getItem('gas-token')).toBeNull()
   })
 })

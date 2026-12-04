@@ -5,15 +5,8 @@ const claseMenu = ({ isActive }) => (isActive ? 'activo' : '')
 export default function AdminLayout({ etiqueta = 'Administración', titulo, children }) {
   return (
     <main>
-      <section className="cabecera-pagina cabecera-admin">
-        <div className="contenedor">
-          <span className="etiqueta">{etiqueta}</span>
-          <h1>{titulo}</h1>
-        </div>
-      </section>
-      <section className="seccion">
-        <div className="contenedor admin-layout">
-          <aside className="menu-admin">
+      <section className="seccion admin-nueva"><div className="contenedor admin-layout">
+          <aside className="menu-admin"><div className="admin-marca">GESTIÓN EL VOLCÁN</div>
             <NavLink to="/admin" end className={claseMenu}>
               Resumen
             </NavLink>
@@ -25,7 +18,7 @@ export default function AdminLayout({ etiqueta = 'Administración', titulo, chil
             </NavLink>
             <Link to="/">Volver a la tienda</Link>
           </aside>
-          <div>{children}</div>
+          <div className="admin-workspace"><small>{etiqueta}</small><h1>{titulo}</h1>{children}</div>
         </div>
       </section>
     </main>

@@ -1,13 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import AdminLayout from '../components/AdminLayout.jsx'
 import Campo from '../components/Campo.jsx'
 import Mensaje from '../components/Mensaje.jsx'
-import { productos } from '../data/productos.js'
+import { CATEGORIAS } from '../data/productos.js'
+import { api } from '../lib/api.js'
 import { formatoDinero } from '../lib/dinero.js'
 
-const VALORES_INICIALES = { codigo: '', nombre: '', precio: '', stock: '', descripcion: '' }
+const VALORES_INICIALES = { codigo: '', nombre: '', precio: '', stock: '', descripcion: '', categoria: 'Accesorios', unidad: 'Unidad', precioComercial: '', imagen: 'assets/logo.svg' }
 
 export default function AdminProductos() {
+  const [productos, setProductos] = useState([])
+  const cargar = () => api('/productos').then(setProductos).catch(e => setMensaje({texto:e.message,ok:false}))
+  useEffect(() => { cargar() }, [])
   const [mostrarForm, setMostrarForm] = useState(false)
   const [valores, setValores] = useState(VALORES_INICIALES)
   const [errores, setErrores] = useState({})
@@ -17,7 +21,7 @@ export default function AdminProductos() {
     setValores((v) => ({ ...v, [campo]: valor }))
   }
 
-  function enviar(e) {
+  async function enviar(e) {
     e.preventDefault()
     const nuevos = {
       codigo: valores.codigo.trim().length < 3 ? 'Código requerido, mínimo 3 caracteres.' : '',
@@ -30,18 +34,15 @@ export default function AdminProductos() {
     }
     setErrores(nuevos)
     const ok = Object.values(nuevos).every((x) => !x)
-    setMensaje({
-      texto: ok ? 'Producto validado y listo para guardar.' : 'Revise los campos marcados.',
-      ok,
-    })
-    if (ok) setValores(VALORES_INICIALES)
+    if (!ok) { setMensaje({texto:'Revise los campos marcados.',ok:false}); return }
+    try { const datos = {...valores, precio:Number(valores.precio), precioComercial:Number(valores.precioComercial || valores.precio), stock:Number(valores.stock), descripcion:valores.descripcion || valores.nombre}; await api(valores.id ? `/productos/${valores.id}` : '/productos', {method:valores.id ? 'PUT' : 'POST', body:JSON.stringify(datos)}); setValores(VALORES_INICIALES); setMensaje({texto:'Producto guardado.',ok:true}); await cargar() } catch(e) { setMensaje({texto:e.message,ok:false}) }
   }
 
   return (
     <AdminLayout titulo="Mantenedor de productos">
       <div className="cabecera-listado">
         <h2>Productos</h2>
-        <button id="mostrar-form-producto" className="boton" onClick={() => setMostrarForm((v) => !v)}>
+        <button id="mostrar-form-producto" className="boton" onClick={() => { setValores(VALORES_INICIALES); setMostrarForm(true) }}>
           Nuevo producto
         </button>
       </div>
@@ -90,6 +91,8 @@ export default function AdminProductos() {
             />
           </Campo>
         </div>
+        <Campo label="Categoría"><select value={valores.categoria} onChange={e=>cambiar('categoria',e.target.value)}>{CATEGORIAS.filter(c=>c!=='Todos').map(c=><option key={c}>{c}</option>)}</select></Campo>
+        {['unidad','precioComercial','imagen'].map(c=><Campo key={c} label={c}><input value={valores[c]} onChange={e=>cambiar(c,e.target.value)} /></Campo>)}
         <Campo label="Descripción" htmlFor="descripcion-producto-admin">
           <textarea
             id="descripcion-producto-admin"
@@ -125,7 +128,8 @@ export default function AdminProductos() {
                 <td>${formatoDinero(p.precio)}</td>
                 <td>{p.stock}</td>
                 <td>
-                  <button className="boton-pequeno">Editar</button>
+                  <button className="boton-pequeno" onClick={()=>{setValores(p);setMostrarForm(true)}}>Editar</button>
+                  <button className="boton-pequeno" onClick={async()=>{if(window.confirm('¿Eliminar producto?')){try{await api(`/productos/${p.id}`,{method:'DELETE'});await cargar()}catch(e){setMensaje({texto:e.message,ok:false});setMostrarForm(true)}}}}>Eliminar</button>
                 </td>
               </tr>
             ))}
