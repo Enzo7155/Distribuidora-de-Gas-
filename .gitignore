@@ -1,0 +1,7 @@
+﻿*.zip
+*.pem
+.env
+node_modules/
+dist/
+target/
+data/
