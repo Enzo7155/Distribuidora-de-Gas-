@@ -9,7 +9,7 @@ import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/productos")
+@RequestMapping({"/api/productos", "/api/v1/productos"})
 public class ProductoControlador {
     private final ProductoRepositorio repositorio;
 
@@ -34,12 +34,13 @@ public class ProductoControlador {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe ese código de producto");
         }
         Producto creado = repositorio.save(datos.convertir());
-        return ResponseEntity.created(URI.create("/api/productos/" + creado.getId())).body(creado);
+        return ResponseEntity.created(URI.create("/api/v1/productos/" + creado.getId())).body(creado);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     @PutMapping("/{id}")
     public Producto actualizar(@PathVariable Long id, @Valid @RequestBody ProductoSolicitud datos) {
-        Producto existente = buscar(id);
+        Producto existente = repositorio.bloquear(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (repositorio.existsByCodigoAndIdNot(datos.codigo().trim(), id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe ese código de producto");
         }
@@ -47,10 +48,11 @@ public class ProductoControlador {
         return repositorio.save(existente);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void eliminar(@PathVariable Long id) {
-        if (!repositorio.existsById(id)) {
+        if (repositorio.bloquear(id).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado");
         }
         repositorio.deleteById(id);

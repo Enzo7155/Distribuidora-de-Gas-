@@ -25,6 +25,7 @@ public class Seguridad {
  @Bean JwtEncoder jwtEncoder(SecretKeySpec key){return new NimbusJwtEncoder(new ImmutableSecret<>(key));}
  @Bean JwtDecoder jwtDecoder(SecretKeySpec key){return NimbusJwtDecoder.withSecretKey(key).build();}
  @Bean PasswordEncoder passwordEncoder(){return new BCryptPasswordEncoder();}
+ private static String[] rutas(String... paths){return java.util.Arrays.stream(paths).flatMap(p->java.util.stream.Stream.of("/api"+p,"/api/v1"+p)).toArray(String[]::new);}
  @Bean SecurityFilterChain security(HttpSecurity http) throws Exception {
   var roles=new JwtGrantedAuthoritiesConverter(); roles.setAuthoritiesClaimName("rol"); roles.setAuthorityPrefix("ROLE_");
   var converter=new JwtAuthenticationConverter(); converter.setJwtGrantedAuthoritiesConverter(roles);
@@ -32,10 +33,12 @@ public class Seguridad {
    .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
    .authorizeHttpRequests(a->a.requestMatchers(HttpMethod.OPTIONS,"/**").permitAll()
     .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml").permitAll()
-    .requestMatchers(HttpMethod.POST,"/api/auth/login","/api/auth/registro").permitAll()
-    .requestMatchers(HttpMethod.GET,"/api/productos","/api/productos/**","/api/salud").permitAll()
-    .requestMatchers("/api/productos/**","/api/usuarios/**").hasRole("ADMIN")
-    .requestMatchers("/api/auth/me").authenticated().anyRequest().denyAll())
+    .requestMatchers(HttpMethod.POST,rutas("/auth/login","/auth/registro","/auth/refresh","/auth/logout")).permitAll()
+    .requestMatchers(HttpMethod.GET,rutas("/productos","/productos/**","/salud","/pedidos/seguimiento/**")).permitAll()
+    .requestMatchers(HttpMethod.GET,rutas("/admin/pedidos","/admin/pedidos/**")).hasAnyRole("ADMIN","VENDEDOR")
+    .requestMatchers(rutas("/productos","/productos/**","/usuarios","/usuarios/**","/admin/pedidos","/admin/pedidos/**")).hasRole("ADMIN")
+    .requestMatchers(rutas("/pedidos","/pedidos/**")).hasRole("USER")
+    .requestMatchers(rutas("/auth/me")).authenticated().anyRequest().denyAll())
    .oauth2ResourceServer(o->o.jwt(k->k.jwtAuthenticationConverter(converter))).build();
  }
 }

@@ -25,7 +25,7 @@ export default function Login() {
     setErrores(nuevos)
     const ok = !nuevos.correo && !nuevos.password
     if (!ok) { setMensaje({ texto: 'Revise los campos marcados.', ok: false }); return }
-    try { const u = await ingresar(valores); navegar(u.rol === 'ADMIN' ? '/admin' : '/productos') } catch (e) { setMensaje({ texto: e.message, ok: false }) }
+    try { const u = await ingresar(valores); navegar(u.rol === 'ADMIN' ? '/admin' : u.rol === 'VENDEDOR' ? '/admin/productos' : '/productos') } catch (e) { setMensaje({ texto: e.message, ok: false }) }
   }
 
   return (

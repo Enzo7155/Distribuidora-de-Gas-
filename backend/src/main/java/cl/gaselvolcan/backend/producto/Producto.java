@@ -64,6 +64,8 @@ public class Producto {
     public Integer getStock() { return stock; }
     public String getImagen() { return imagen; }
 
+    public void descontar(int cantidad) { if(cantidad<=0 || cantidad>stock) throw new IllegalArgumentException("Stock insuficiente"); stock-=cantidad; }
+
     public void actualizar(ProductoSolicitud datos) {
         codigo = datos.codigo().trim();
         categoria = datos.categoria().trim();

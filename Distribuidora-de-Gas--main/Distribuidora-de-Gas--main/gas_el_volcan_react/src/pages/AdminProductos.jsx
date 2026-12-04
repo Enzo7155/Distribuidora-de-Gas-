@@ -1,3 +1,4 @@
+import { useAuth } from '../context/AuthContext.jsx'
 import { useEffect, useState } from 'react'
 import AdminLayout from '../components/AdminLayout.jsx'
 import Campo from '../components/Campo.jsx'
@@ -9,6 +10,7 @@ import { formatoDinero } from '../lib/dinero.js'
 const VALORES_INICIALES = { codigo: '', nombre: '', precio: '', stock: '', descripcion: '', categoria: 'Accesorios', unidad: 'Unidad', precioComercial: '', imagen: 'assets/logo.svg' }
 
 export default function AdminProductos() {
+  const vendedor=useAuth()?.usuario?.rol==='VENDEDOR';
   const [productos, setProductos] = useState([])
   const cargar = () => api('/productos').then(setProductos).catch(e => setMensaje({texto:e.message,ok:false}))
   useEffect(() => { cargar() }, [])
@@ -38,6 +40,7 @@ export default function AdminProductos() {
     try { const datos = {...valores, precio:Number(valores.precio), precioComercial:Number(valores.precioComercial || valores.precio), stock:Number(valores.stock), descripcion:valores.descripcion || valores.nombre}; await api(valores.id ? `/productos/${valores.id}` : '/productos', {method:valores.id ? 'PUT' : 'POST', body:JSON.stringify(datos)}); setValores(VALORES_INICIALES); setMensaje({texto:'Producto guardado.',ok:true}); await cargar() } catch(e) { setMensaje({texto:e.message,ok:false}) }
   }
 
+  if(vendedor)return <AdminLayout titulo="Productos"><div className="tabla-responsive"><table><thead><tr><th>Producto</th><th>Precio</th><th>Stock</th><th>Detalle</th></tr></thead><tbody>{productos.map(p=><tr key={p.id}><td>{p.nombre}</td><td>${formatoDinero(p.precio)}</td><td>{p.stock}</td><td><details><summary>Ver detalle</summary>{p.codigo} · {p.categoria} · {p.descripcion}</details></td></tr>)}</tbody></table></div></AdminLayout>;
   return (
     <AdminLayout titulo="Mantenedor de productos">
       <div className="cabecera-listado">

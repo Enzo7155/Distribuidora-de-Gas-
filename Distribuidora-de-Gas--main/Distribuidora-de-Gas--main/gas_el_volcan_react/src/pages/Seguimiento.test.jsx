@@ -25,7 +25,7 @@ describe('Seguimiento', () => {
     await user.click(screen.getByRole('button', { name: 'Consultar estado' }))
 
     expect(
-      screen.getByText('Pedido EV-1024: repartidor en camino. Entrega estimada entre 1 y 3 horas.'),
+      await screen.findByText('Pedido EV-1024: EN CAMINO.'),
     ).toBeInTheDocument()
     expect(estado()).not.toHaveClass('oculto')
   })

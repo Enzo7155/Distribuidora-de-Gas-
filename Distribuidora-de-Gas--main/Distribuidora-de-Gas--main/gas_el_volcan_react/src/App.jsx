@@ -1,4 +1,4 @@
-import { AuthProvider, SoloAdmin } from './context/AuthContext.jsx'
+import { AuthProvider, SoloAdmin, SoloPersonal } from './context/AuthContext.jsx'
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/templates/Layout.jsx'
 import Inicio from './pages/Inicio.jsx'
@@ -14,6 +14,7 @@ import Login from './pages/Login.jsx'
 import Registro from './pages/Registro.jsx'
 import Admin from './pages/Admin.jsx'
 import AdminProductos from './pages/AdminProductos.jsx'
+import AdminPedidos from './pages/AdminPedidos.jsx'
 import AdminUsuarios from './pages/AdminUsuarios.jsx'
 import NoEncontrado from './pages/NoEncontrado.jsx'
 
@@ -33,7 +34,8 @@ export default function App() {
         <Route path="login" element={<Login />} />
         <Route path="registro" element={<Registro />} />
         <Route path="admin" element={<SoloAdmin><Admin /></SoloAdmin>} />
-        <Route path="admin/productos" element={<SoloAdmin><AdminProductos /></SoloAdmin>} />
+        <Route path="admin/productos" element={<SoloPersonal><AdminProductos /></SoloPersonal>} />
+        <Route path="admin/pedidos" element={<SoloPersonal><AdminPedidos /></SoloPersonal>} />
         <Route path="admin/usuarios" element={<SoloAdmin><AdminUsuarios /></SoloAdmin>} />
         <Route path="*" element={<NoEncontrado />} />
       </Route>
