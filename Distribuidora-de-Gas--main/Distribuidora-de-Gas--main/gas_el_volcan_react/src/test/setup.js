@@ -18,14 +18,15 @@ beforeEach(() => {
   vi.stubGlobal('localStorage', storage())
   vi.stubGlobal('sessionStorage', storage())
   vi.stubGlobal('fetch', vi.fn(async (url, options={}) => {
-    const path = new URL(String(url), 'http://localhost').pathname.replace(/^.*?\/api\//, '/')
+    const path = new URL(String(url), 'http://localhost').pathname.replace(/^.*?\/api\/(?:v1\/)?/, '/')
     const method = options.method || 'GET'
+    if(path === '/pedidos/seguimiento/EV-1024') return respuesta({codigo:'EV-1024',estado:'EN_CAMINO'})
     if(path === '/productos' && method === 'GET') return respuesta(catalogoAPI)
     if(/^\/productos\/\d+$/.test(path) && method === 'GET') {
       const p = catalogoAPI.find(p=>p.id===Number(path.split('/').pop()))
       return p ? respuesta(p) : respuesta({},404)
     }
-    if(path === '/auth/login' && method === 'POST') return respuesta({token:'token-prueba',usuario:usuarioPrueba})
+    if(path === '/auth/login' && method === 'POST') return respuesta({token:'token-prueba',refreshToken:'refresh-prueba',usuario:usuarioPrueba})
     if(path === '/auth/registro' && method === 'POST') return respuesta({},201)
     if(path === '/auth/me' && method === 'GET') {
       const token = options.headers?.Authorization

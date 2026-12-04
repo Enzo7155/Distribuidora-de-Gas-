@@ -1,3 +1,6 @@
+import {useState} from 'react'
+import {api} from '../lib/api.js'
+import {useAuth} from '../context/AuthContext.jsx'
 import {imagenProducto} from '../lib/assets.js'
 import { Link } from 'react-router-dom'
 import { useCarrito } from '../context/CarritoContext.jsx'
@@ -6,6 +9,8 @@ import { formatoDinero } from '../lib/dinero.js'
 export default function PanelCarrito() {
   const { carrito, abierto, cerrar, eliminar, vaciar, total } = useCarrito()
 
+  const auth=useAuth();const [mensaje,setMensaje]=useState(''),[ocupado,setOcupado]=useState(false)
+  async function comprar(){setOcupado(true);setMensaje('');try{const p=await api('/pedidos',{method:'POST',body:JSON.stringify({items:carrito.map(x=>({productoId:x.id,cantidad:x.cantidad}))})});vaciar();setMensaje(`Pedido registrado: ${p.codigo}`)}catch(e){setMensaje(e.message)}finally{setOcupado(false)}}
   return (
     <aside
       id="panel-carrito"
@@ -43,9 +48,9 @@ export default function PanelCarrito() {
         <button id="vaciar-carrito" className="boton boton-peligro" onClick={vaciar}>
           Vaciar carrito
         </button>
-        <Link className="boton boton-ancho" to="/seguimiento" onClick={cerrar}>
-          Continuar con pedido
-        </Link>
+        {auth?.usuario ? <button className="boton boton-ancho" disabled={ocupado||!carrito.length} onClick={comprar}>Confirmar pedido</button> : <Link className="boton boton-ancho" to="/login" onClick={cerrar}>Iniciar sesión para comprar</Link>}
+        {mensaje && <p role="status">{mensaje}</p>}
+        <Link to="/seguimiento" onClick={cerrar}>Consultar seguimiento</Link>
       </div>
     </aside>
   )

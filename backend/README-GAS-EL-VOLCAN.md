@@ -102,3 +102,13 @@ colección Postman.
 Este paquete se generó a partir del proyecto Spring Initializr aportado.
 No se ha confirmado aquí una compilación Maven ni un despliegue AWS
 en ejecución; validar el arranque y los endpoints en el computador.
+
+
+## Ampliación: pedidos y sesión
+
+En PowerShell desde backend: ` .\mvnw.cmd spring-boot:run` (sin variables, usa valores de demostración públicos). Administrador inicial: administrador@duoc.cl / Admin456. Para producción configure credenciales propias. El administrador existente conserva su contraseña.
+
+Documentación y colección Postman: `../documentacion/`. Pruebas: `.\mvnw.cmd clean test`.
+
+## API v1 y vendedor
+Base recomendada: `http://localhost:8080/api/v1`. Las rutas `/api` antiguas siguen disponibles. Vendedor de demostración: `vendedor@duoc.cl` / `Venta456`, solo lectura de productos y pedidos. Para MySQL, configurar `DB_URL=jdbc:mysql://localhost:3306/gaselvolcan`, `DB_USER`, `DB_PASSWORD` y crear la base previamente. H2 sigue por defecto. No usar credenciales ni clave JWT públicas en un servidor expuesto.

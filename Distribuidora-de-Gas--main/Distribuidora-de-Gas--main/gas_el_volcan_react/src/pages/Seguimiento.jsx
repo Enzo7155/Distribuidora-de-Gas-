@@ -1,23 +1,22 @@
 import { useState } from 'react'
+import {api} from '../lib/api.js'
 import Mensaje from '../components/Mensaje.jsx'
 
 export default function Seguimiento() {
   const [codigo, setCodigo] = useState('')
   const [mensaje, setMensaje] = useState(null)
   const [mostrarEstado, setMostrarEstado] = useState(false)
+  const [estado,setEstado]=useState(0)
+  const estados=['REGISTRADO','ASIGNADO','EN_CAMINO','ENTREGADO']
 
-  function consultar() {
+  async function consultar() {
     const limpio = codigo.trim().toUpperCase()
     if (!limpio) {
       setMensaje({ texto: 'Ingrese un código de pedido.', ok: false })
       setMostrarEstado(false)
       return
     }
-    setMensaje({
-      texto: `Pedido ${limpio}: repartidor en camino. Entrega estimada entre 1 y 3 horas.`,
-      ok: true,
-    })
-    setMostrarEstado(true)
+    try{const p=await api(`/pedidos/seguimiento/${encodeURIComponent(limpio)}`);setEstado(estados.indexOf(p.estado));setMensaje({texto:`Pedido ${p.codigo}: ${p.estado.replaceAll("_"," ")}.`,ok:true});setMostrarEstado(true)}catch(e){setMensaje({texto:e.message,ok:false});setMostrarEstado(false)}
   }
 
   return (
@@ -26,7 +25,7 @@ export default function Seguimiento() {
         <div className="contenedor">
           <span className="etiqueta">Pedido</span>
           <h1>Seguimiento de entrega</h1>
-          <p>Consulta el estado de tu pedido con un código de ejemplo.</p>
+          <p>Consulta el estado de tu pedido con tu código de pedido.</p>
         </div>
       </section>
       <section className="seccion">
@@ -47,19 +46,19 @@ export default function Seguimiento() {
             <Mensaje estado={mensaje} />
             <div id="estado-pedido" className={`estado-pedido ${mostrarEstado ? '' : 'oculto'}`}>
               <div className="pasos">
-                <div className="paso completado">
+                <div className={`paso ${estado>=0?"completado":""}`}>
                   <span>✓</span>
                   <p>Pedido registrado</p>
                 </div>
-                <div className="paso completado">
+                <div className={`paso ${estado>=1?"completado":""}`}>
                   <span>✓</span>
                   <p>Asignado</p>
                 </div>
-                <div className="paso activo">
+                <div className={`paso ${estado===2?"activo":estado>2?"completado":""}`}>
                   <span>3</span>
                   <p>En camino</p>
                 </div>
-                <div className="paso">
+                <div className={`paso ${estado===3?"completado":""}`}>
                   <span>4</span>
                   <p>Entregado</p>
                 </div>
@@ -71,7 +70,7 @@ export default function Seguimiento() {
             <div className="ruta"></div>
             <div className="camion">🚚</div>
             <div className="pin destino">Entrega</div>
-            <p>Mapa demostrativo para representar la ubicación del repartidor y el punto de entrega.</p>
+            <p>Esquema referencial de entrega; no representa una ubicación GPS en tiempo real.</p>
           </div>
         </div>
       </section>
