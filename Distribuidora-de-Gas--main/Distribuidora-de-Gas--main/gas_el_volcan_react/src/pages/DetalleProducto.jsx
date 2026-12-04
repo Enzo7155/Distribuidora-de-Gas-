@@ -1,16 +1,20 @@
+import {useEffect,useState} from 'react'
+import {api} from '../lib/api.js'
 import { Link, useParams } from 'react-router-dom'
 import { useCarrito } from '../context/CarritoContext.jsx'
-import { obtenerProducto } from '../data/productos.js'
-import { asset } from '../lib/assets.js'
+import { imagenProducto } from '../lib/assets.js'
 import { formatoDinero } from '../lib/dinero.js'
 
 export default function DetalleProducto() {
   const { id } = useParams()
-  const p = obtenerProducto(id)
+  const [p,setP]=useState(null)
+  const [error,setError]=useState('')
+  useEffect(()=>{const c=new AbortController();setP(null);setError('');api(`/productos/${encodeURIComponent(id)}`,{signal:c.signal}).then(setP).catch(e=>{if(!c.signal.aborted)setError(e.message)});return()=>c.abort()},[id])
   const { agregar } = useCarrito()
 
+  if (!p) return <main className="contenedor seccion"><Link to="/productos">← Volver al catálogo</Link><p role="status">{error || "Cargando producto…"}</p></main>
   return (
-    <main>
+    <main className="detalle-tienda">
       <section className="cabecera-pagina">
         <div className="contenedor">
           <Link to="/productos" className="volver">
@@ -20,7 +24,7 @@ export default function DetalleProducto() {
       </section>
       <section className="seccion">
         <div id="detalle-producto" className="contenedor detalle-producto">
-          <img src={asset(p.imagen)} alt={p.nombre} />
+          <img src={imagenProducto(p)} alt={p.nombre} />
           <div>
             <span className="etiqueta">{p.categoria}</span>
             <h1>{p.nombre}</h1>

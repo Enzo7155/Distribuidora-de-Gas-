@@ -21,7 +21,7 @@ export default function Seguimiento() {
   }
 
   return (
-    <main>
+    <main className="tracking-nuevo">
       <section className="cabecera-pagina">
         <div className="contenedor">
           <span className="etiqueta">Pedido</span>

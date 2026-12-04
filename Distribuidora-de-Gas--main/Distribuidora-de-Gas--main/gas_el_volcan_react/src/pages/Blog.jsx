@@ -3,7 +3,7 @@ import { asset } from '../lib/assets.js'
 
 export default function Blog() {
   return (
-    <main>
+    <main className="blog-nuevo">
       <section className="cabecera-pagina">
         <div className="contenedor">
           <span className="etiqueta">Información</span>
@@ -12,9 +12,9 @@ export default function Blog() {
         </div>
       </section>
       <section className="seccion">
-        <div className="contenedor grilla-blog">
+        <div className="contenedor grilla-blog blog-editorial">
           <article className="tarjeta-blog">
-            <img src={asset('assets/cilindro.svg')} alt="Cilindro GLP" />
+            <img src={asset('assets/moderno/blog-seguridad.webp')} alt="Cilindro GLP" />
             <div>
               <span className="etiqueta">Seguridad</span>
               <h2>5 cuidados básicos al usar un cilindro de gas</h2>
@@ -25,7 +25,7 @@ export default function Blog() {
             </div>
           </article>
           <article className="tarjeta-blog">
-            <img src={asset('assets/hero.svg')} alt="Camión de reparto" />
+            <img src={asset('assets/moderno/blog-despacho.webp')} alt="Entrega de gas a domicilio" />
             <div>
               <span className="etiqueta">Despacho</span>
               <h2>Cómo funciona el nuevo seguimiento de pedidos</h2>

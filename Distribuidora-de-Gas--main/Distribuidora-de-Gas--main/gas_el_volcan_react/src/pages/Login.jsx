@@ -1,10 +1,13 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext.jsx'
+import { Link, useNavigate } from 'react-router-dom'
 import Campo from '../components/Campo.jsx'
 import Mensaje from '../components/Mensaje.jsx'
 import { errorCorreo, errorPassword } from '../lib/validaciones.js'
 
 export default function Login() {
+  const { ingresar } = useAuth()
+  const navegar = useNavigate()
   const [valores, setValores] = useState({ correo: '', password: '' })
   const [errores, setErrores] = useState({})
   const [mensaje, setMensaje] = useState(null)
@@ -13,7 +16,7 @@ export default function Login() {
     setValores((v) => ({ ...v, [campo]: valor }))
   }
 
-  function enviar(e) {
+  async function enviar(e) {
     e.preventDefault()
     const nuevos = {
       correo: errorCorreo(valores.correo),
@@ -21,24 +24,15 @@ export default function Login() {
     }
     setErrores(nuevos)
     const ok = !nuevos.correo && !nuevos.password
-    setMensaje({
-      texto: ok ? 'Inicio de sesión validado correctamente.' : 'Revise los campos marcados.',
-      ok,
-    })
-    if (ok) setValores({ correo: '', password: '' })
+    if (!ok) { setMensaje({ texto: 'Revise los campos marcados.', ok: false }); return }
+    try { const u = await ingresar(valores); navegar(u.rol === 'ADMIN' ? '/admin' : '/productos') } catch (e) { setMensaje({ texto: e.message, ok: false }) }
   }
 
   return (
-    <main>
-      <section className="cabecera-pagina">
-        <div className="contenedor">
-          <span className="etiqueta">Acceso</span>
-          <h1>Inicio de sesión</h1>
-          <p>Ingresa con tu correo y contraseña.</p>
-        </div>
-      </section>
-      <section className="seccion">
-        <div className="contenedor formulario-contenedor">
+    <main className="pagina-acceso">
+      <section className="contenedor acceso-grid">
+        <aside className="acceso-editorial acceso-login"><small>GAS EL VOLCÁN</small><h1>Tu cuenta, a un paso.</h1><p>Consulta el catálogo y accede a tu cuenta de Gas El Volcán.</p><div className="acceso-foto" /></aside>
+        <div className="acceso-form"><h2>Inicio de sesión</h2><p>Completa los campos para continuar.</p>
           <form id="form-login" className="tarjeta-formulario" noValidate onSubmit={enviar}>
             <Campo label="Correo electrónico *" htmlFor="correo-login" error={errores.correo}>
               <input
@@ -69,9 +63,7 @@ export default function Login() {
             <p className="ayuda">
               ¿No tienes cuenta? <Link to="/registro">Regístrate aquí</Link>.
             </p>
-            <p className="ayuda">
-              Para la demostración académica: <Link to="/admin">abrir panel administrador</Link>.
-            </p>
+
           </form>
         </div>
       </section>

@@ -1,3 +1,4 @@
+import {imagenProducto} from '../lib/assets.js'
 import { Link } from 'react-router-dom'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { formatoDinero } from '../lib/dinero.js'
@@ -23,7 +24,7 @@ export default function PanelCarrito() {
           <p>El carrito está vacío.</p>
         ) : (
           carrito.map((p) => (
-            <div className="item-carrito" key={p.id}>
+            <div className="item-carrito" key={p.id}><img src={imagenProducto(p)} alt=""/>
               <div>
                 <strong>{p.nombre}</strong>
                 <p>Cantidad: {p.cantidad}</p>
@@ -42,7 +43,7 @@ export default function PanelCarrito() {
         <button id="vaciar-carrito" className="boton boton-peligro" onClick={vaciar}>
           Vaciar carrito
         </button>
-        <Link className="boton boton-ancho" to="/seguimiento">
+        <Link className="boton boton-ancho" to="/seguimiento" onClick={cerrar}>
           Continuar con pedido
         </Link>
       </div>

@@ -1,3 +1,4 @@
+import { api } from '../lib/api.js'
 import { useState } from 'react'
 import Campo from '../components/Campo.jsx'
 import Mensaje from '../components/Mensaje.jsx'
@@ -32,7 +33,7 @@ export default function Registro() {
     })
   }
 
-  function enviar(e) {
+  async function enviar(e) {
     e.preventDefault()
     const nuevos = {
       run: validarRun(valores.run),
@@ -46,24 +47,15 @@ export default function Registro() {
     }
     setErrores(nuevos)
     const ok = Object.values(nuevos).every((x) => !x)
-    setMensaje({
-      texto: ok ? 'Usuario registrado correctamente.' : 'Revise los campos marcados.',
-      ok,
-    })
-    if (ok) setValores(VALORES_INICIALES)
+    if (!ok) { setMensaje({ texto: 'Revise los campos marcados.', ok: false }); return }
+    try { await api('/auth/registro', { method: 'POST', body: JSON.stringify(valores) }); setMensaje({ texto: 'Usuario registrado correctamente.', ok: true }); setValores(VALORES_INICIALES) } catch (e) { setMensaje({ texto: e.message, ok: false }) }
   }
 
   return (
-    <main>
-      <section className="cabecera-pagina">
-        <div className="contenedor">
-          <span className="etiqueta">Cuenta de cliente</span>
-          <h1>Registro de usuario</h1>
-          <p>Completa tus datos para crear una cuenta.</p>
-        </div>
-      </section>
-      <section className="seccion">
-        <div className="contenedor formulario-contenedor formulario-ancho">
+    <main className="pagina-acceso">
+      <section className="contenedor acceso-grid">
+        <aside className="acceso-editorial acceso-registro"><small>GAS EL VOLCÁN</small><h1>Bienvenido a El Volcán.</h1><p>Crea tu cuenta para acceder a nuestros servicios.</p><div className="acceso-foto" /></aside>
+        <div className="acceso-form"><h2>Registro de usuario</h2><p>Completa los campos para continuar.</p>
           <form id="form-registro" className="tarjeta-formulario" noValidate onSubmit={enviar}>
             <div className="form-grid">
               <Campo label="RUN *" htmlFor="run" error={errores.run}>

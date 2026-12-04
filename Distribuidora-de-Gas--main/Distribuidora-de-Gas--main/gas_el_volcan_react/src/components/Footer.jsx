@@ -1,16 +1,2 @@
-export default function Footer() {
-  return (
-    <footer className="pie">
-      <div className="contenedor pie-grid">
-        <div>
-          <strong>Distribuidora de Gas El Volcán</strong>
-          <p>Chillán, Región de Ñuble</p>
-        </div>
-        <div>
-          <strong>Equipo DSY1104</strong>
-          <p>Sebastián Sellao · Carlos Salazar · Enzo Muñoz</p>
-        </div>
-      </div>
-    </footer>
-  )
-}
+import {Link} from 'react-router-dom'
+export default function Footer(){return <footer className="pie tienda-pie"><div className="contenedor footer-comercial"><div><h2>Gas El Volcán</h2><p>Distribución de gas licuado a domicilio.<br/>Chillán, Región de Ñuble.</p></div><div><h3>Tienda</h3><Link to="/productos">Catálogo</Link><Link to="/seguimiento">Mi pedido</Link><Link to="/login">Mi cuenta</Link></div><div><h3>Información</h3><Link to="/nosotros">Nuestra empresa</Link><Link to="/blog">Consejos y noticias</Link><Link to="/contacto">Contacto</Link></div></div><div className="contenedor pie-legal">Proyecto académico DSY1104 · Sebastián Sellao · Carlos Salazar · Enzo Muñoz</div></footer>}

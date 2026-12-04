@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import { CarritoProvider } from './context/CarritoContext.jsx'
 import './styles/estilos.css'
+import './styles/moderno.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import Productos from './Productos.jsx'
@@ -7,18 +7,19 @@ import { renderConProveedores } from '../test/utils.jsx'
 const tarjetas = () => document.querySelectorAll('.producto')
 
 describe('Productos', () => {
-  it('muestra los 14 productos del catálogo', () => {
+  it('muestra los 15 productos del catálogo', async () => {
     renderConProveedores(<Productos />)
-    expect(tarjetas()).toHaveLength(14)
+    await waitFor(() => expect(tarjetas()).toHaveLength(15))
   })
 
   it('filtra por categoría', async () => {
     const user = userEvent.setup()
     renderConProveedores(<Productos />)
 
-    await user.selectOptions(screen.getByLabelText('Categoría'), 'Reguladores')
+    await screen.findByText('Regulador doméstico estándar')
+    await user.click(screen.getByRole('button', { name: /Reguladores/ }))
 
-    expect(tarjetas()).toHaveLength(3)
+    await waitFor(() => expect(tarjetas()).toHaveLength(3))
     expect(screen.getByText('Regulador doméstico estándar')).toBeInTheDocument()
     expect(screen.queryByText('Cilindro GLP 5 kg')).not.toBeInTheDocument()
   })
